@@ -49,6 +49,7 @@ button:focus, input:focus { outline: 3px solid #e8a200; outline-offset: -3px; }
 .case svg { width: 38px; height: 38px; display: block; margin: 1px auto; }
 .case b { font-size: 18px; font-weight: 600; }
 .case .min, .case .pluie { font-size: 16px; color: #38546b; }
+#actualiser { font-size: 16px; height: 44px; margin: -15px -14px -15px 0; padding: 0 14px; text-decoration: underline; }
 #etat { font-size: 14px; line-height: 18px; color: #38546b; }
 .svg { display: block; }
 .soleil { fill: #f2ae00; stroke: #f2ae00; }
@@ -135,7 +136,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
 /* Safari avec barres et onglets : moins de hauteur */
 @media (orientation: landscape) and (max-height: 670px) {
   #meteo { padding-top: 14px; padding-bottom: 10px; }
-  #heure { font-size: 80px; line-height: 78px; }
+  #heure { font-size: 78px; line-height: 74px; }
   #icone { width: 84px; height: 84px; }
 }
 /* ---------- Téléphone ---------- */
@@ -164,7 +165,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   </div>
   <div class="bande" id="heures"></div>
   <div class="bande" id="jours"></div>
-  <div id="etat"></div>
+  <div class="row"><div id="etat" class="grow"></div><button id="actualiser" type="button">Actualiser</button></div>
 </section>
 
 <section id="courses">
@@ -604,6 +605,29 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   };
   actuelle = toutes().filter(function (r) { return r.url === lire('radio', ''); })[0] || RADIOS[0];
   dessinerRadios();
+
+  /* ===== Mise à jour automatique (l'iPad garde longtemps les anciennes pages en mémoire) ===== */
+  function occupe() { return voulu || !$('voile').hidden || !!$('article').value || !!retires; }
+  function nouvelleVersion(force) {
+    if (location.protocol === 'file:') { return; }
+    var x = new XMLHttpRequest();
+    x.open('GET', location.pathname + '?t=' + new Date().getTime(), true);
+    x.onload = function () {
+      var t = x.responseText, i, h = 0, cible;
+      if (x.status !== 200 || t.indexOf('id="meteo"') < 0 || t.indexOf('</html>') < 0) { return; }
+      if (t.indexOf(document.querySelector('style').textContent) >= 0 &&
+          t.indexOf(document.querySelector('script').textContent) >= 0) { return; }
+      for (i = 0; i < t.length; i++) { h = (h * 31 + t.charCodeAt(i)) % 1000000007; }
+      cible = '?v=' + h;
+      if (location.search === cible || (occupe() && !force)) { return; } // pas de boucle, pas de coupure
+      location.replace(location.pathname + cible);
+    };
+    x.send();
+  }
+  $('actualiser').onclick = function () { $('etat').textContent = 'Actualisation…'; meteo(); nouvelleVersion(true); };
+  nouvelleVersion();
+  setInterval(function () { nouvelleVersion(); }, 30 * 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { nouvelleVersion(); } });
 })();
 </script>
 </body>
