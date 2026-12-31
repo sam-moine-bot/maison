@@ -39,11 +39,14 @@ button:focus, input:focus { outline: 3px solid #e8a200; outline-offset: -3px; }
 #heure { font-size: 104px; line-height: 100px; font-weight: 500; letter-spacing: -3px; margin-left: -5px; font-variant-numeric: tabular-nums; }
 #date { font-size: 22px; line-height: 30px; }
 #date:first-letter { text-transform: uppercase; }
-#ville { font-size: 17px; min-height: 44px; padding: 0 14px; margin-right: -14px; text-decoration: underline; -webkit-align-self: flex-start; align-self: flex-start; }
+#ville { font-size: 17px; height: 44px; padding: 0 14px; margin: 0 -14px 0 0; text-decoration: underline; }
+#cote { width: 240px; text-align: right; -webkit-align-self: flex-start; align-self: flex-start; }
+#rappels div { font-size: 16px; line-height: 23px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rappels .date { font-weight: 600; }
 #icone { width: 104px; height: 104px; margin: 0 18px 0 -6px; }
 #temp { font-size: 68px; line-height: 70px; font-weight: 500; letter-spacing: -2px; margin-right: 20px; white-space: nowrap; }
 #ciel { font-size: 22px; line-height: 28px; font-weight: 600; }
-#details { font-size: 17px; line-height: 24px; }
+#details { font-size: 16px; line-height: 22px; }
 .bande { display: -webkit-flex; display: flex; border-top: 1px solid rgba(18,40,60,.25); padding-top: 10px; min-height: 104px; }
 .case { -webkit-flex: 1 1 0%; flex: 1 1 0%; text-align: center; font-size: 16px; line-height: 21px; }
 .case svg { width: 38px; height: 38px; display: block; margin: 1px auto; }
@@ -72,30 +75,45 @@ button:focus, input:focus { outline: 3px solid #e8a200; outline-offset: -3px; }
 /* ---------- Courses ---------- */
 #courses {
   position: absolute; right: 0; top: 0; bottom: 108px; width: 43%;
-  background: #fff; padding: 22px 0 0;
+  background: #fff;
   display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
 }
-#courses > * { -webkit-flex-shrink: 0; flex-shrink: 0; }
+#courses > *, .page > * { -webkit-flex-shrink: 0; flex-shrink: 0; }
+#courses > .page { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-height: 0; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+.page > .defile { list-style: none; -webkit-flex: 1 1 0%; flex: 1 1 0%; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#menu { height: 62px; padding: 0 12px; margin-bottom: 12px; background: #edf2f6; }
+#menu button { -webkit-flex: 1 1 auto; flex: 1 1 auto; height: 62px; padding: 0 6px; font-size: 17px; color: #41586c; border-bottom: 4px solid transparent; font-variant-numeric: tabular-nums; }
+#menu .actif { color: #12283c; font-weight: 600; border-color: #e8a200; }
+.page .message { padding-left: 24px; padding-right: 24px; }
 h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
-.tete { padding: 0 24px 12px; }
-#reste { font-size: 17px; color: #4c6275; }
-#ajout { margin: 0 24px; background: #edf2f6; }
-#ajout input { height: 52px; width: 100%; padding: 0 14px; font-size: 20px; }
-#ajout button { height: 52px; padding: 0 18px; background: #12283c; color: #fff; font-size: 17px; font-weight: 600; }
+.saisie { margin: 0 24px; background: #edf2f6; }
+.saisie input { height: 52px; width: 100%; padding: 0 14px; font-size: 20px; }
+.saisie button { height: 52px; padding: 0 18px; background: #12283c; color: #fff; font-size: 17px; font-weight: 600; }
 #idees { padding: 8px 20px 4px; height: 56px; overflow: hidden; }
 #idees button { height: 44px; padding: 0 12px; margin: 0 4px 10px; font-size: 17px; background: #edf2f6; }
-#courses > #liste {
-  list-style: none; -webkit-flex: 1 1 0%; flex: 1 1 0%; min-height: 0;
-  overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 8px;
-}
+#liste { margin-top: 8px; }
 #liste li { border-top: 1px solid #dbe4eb; }
-#liste button { width: 100%; min-height: 54px; padding: 8px 24px; text-align: left; font-size: 21px; line-height: 27px; }
+#liste .rayon { padding: 12px 24px 4px; font-size: 16px; line-height: 22px; font-weight: 600; color: #41586c; border: 0; }
+#liste .article { width: 100%; min-height: 54px; padding: 8px 24px; text-align: left; font-size: 21px; line-height: 27px; }
 #liste .rond { width: 28px; height: 28px; border: 2px solid #56718a; border-radius: 50%; margin-right: 16px; -webkit-flex: none; flex: none; }
 #liste .texte { word-wrap: break-word; overflow-wrap: break-word; }
 #liste .fait .texte { text-decoration: line-through; color: #5b7082; }
 #liste .fait .rond { background: #2b7a4b; border-color: #2b7a4b; }
 #liste .fait .rond svg { display: block; width: 24px; height: 24px; }
-#liste .vide { padding: 28px 24px; font-size: 19px; line-height: 27px; color: #4c6275; }
+#liste .ranger { height: 54px; padding: 0 24px 0 12px; font-size: 15px; color: #41586c; text-decoration: underline; }
+.lignes { margin-top: 10px; }
+.lignes li { border-top: 1px solid #dbe4eb; padding: 6px 12px 6px 24px; font-size: 20px; line-height: 27px; }
+.lignes .grow { word-wrap: break-word; overflow-wrap: break-word; }
+.lignes small { display: block; font-size: 16px; line-height: 21px; color: #41586c; }
+.lignes button { height: 46px; padding: 0 12px; font-size: 16px; text-decoration: underline; }
+.lignes .vide, #liste .vide { padding: 28px 24px; font-size: 19px; line-height: 27px; color: #4c6275; }
+#compte { font-size: 96px; line-height: 116px; font-weight: 500; text-align: center; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+#durees { padding: 0 20px; }
+#durees button { width: 31.3%; height: 60px; margin: 0 1% 8px; font-size: 19px; background: #edf2f6; }
+#stopMinuteur { display: block; width: 88%; margin: 4px auto 0; height: 56px; font-size: 18px; font-weight: 600; background: #12283c; color: #fff; }
+.reglages { margin: 8px 24px 0; }
+.reglages input, .reglages select { display: block; height: 48px; width: 48%; min-width: 0; padding: 0 12px; font: inherit; font-size: 17px; line-height: 24px; color: inherit; background: #edf2f6; border: 0; border-radius: 0; -webkit-appearance: none; appearance: none; }
+.reglages input { margin-right: 4%; }
 #pied { border-top: 1px solid #dbe4eb; }
 #pied button { width: 100%; height: 50px; font-size: 17px; font-weight: 600; }
 
@@ -129,23 +147,30 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
 .nuit .case .min, .nuit .case .pluie, .nuit #etat { color: #b3c6d6; }
 .nuit .goutte { stroke: #7dbdf2; } .nuit .flocon { fill: #cfe6fa; }
 .nuit #courses { background: #15293b; color: #e6eef5; }
-.nuit #ajout, .nuit #idees button { background: #243d53; }
-.nuit #ajout button { background: #e6eef5; color: #12283c; }
-.nuit #liste li, .nuit #pied { border-color: #2c465c; }
-.nuit #reste, .nuit #liste .vide, .nuit #liste .fait .texte { color: #a5bacb; }
+.nuit .saisie, .nuit #idees button, .nuit #menu, .nuit #durees button, .nuit .reglages input, .nuit .reglages select { background: #243d53; }
+.nuit #menu button { color: #b3c6d6; } .nuit #menu .actif { color: #fff; }
+.nuit #liste .rayon, .nuit #liste .ranger, .nuit .lignes small, .nuit .page .message { color: #b3c6d6; }
+.nuit .saisie button, .nuit #stopMinuteur { background: #e6eef5; color: #12283c; }
+.nuit #liste li, .nuit .lignes li, .nuit #pied { border-color: #2c465c; }
+.nuit .lignes .vide, .nuit #liste .vide, .nuit #liste .fait .texte { color: #a5bacb; }
 .nuit #musique { background: #081420; }
 
 /* ---------- iPad en portrait ---------- */
 @media (orientation: portrait) and (min-width: 600px) {
-  #meteo { width: 100%; bottom: auto; height: 520px; }
-  #courses { width: 100%; top: 520px; }
-  #heure { font-size: 84px; line-height: 82px; }
+  #meteo { width: 100%; bottom: auto; height: 492px; padding-top: 14px; padding-bottom: 14px; }
+  #courses { width: 100%; top: 492px; }
+  #heure { font-size: 72px; line-height: 70px; }
+  #idees { display: none; }
+  #menu, #menu button { height: 54px; }
+  #menu { margin-bottom: 8px; }
 }
 /* Safari avec barres et onglets : moins de hauteur */
 @media (orientation: landscape) and (max-height: 670px) {
   #meteo { padding-top: 14px; padding-bottom: 10px; }
   #heure { font-size: 78px; line-height: 74px; }
   #icone { width: 84px; height: 84px; }
+  #ciel { font-size: 20px; line-height: 24px; } #details { font-size: 15px; line-height: 19px; }
+  .bande { padding-top: 6px; }
 }
 /* ---------- Téléphone ---------- */
 @media (max-width: 599px) {
@@ -153,6 +178,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   #meteo, #courses { position: static; width: 100%; }
   #meteo { position: relative; bottom: auto; height: 540px; padding: 18px; } #courses { height: 520px; }
   #heure { font-size: 80px; line-height: 80px; } #temp { font-size: 50px; margin-right: 10px; } #icone { width: 72px; height: 72px; margin-right: 8px; }
+  #cote { width: 130px; }
   #ciel { font-size: 18px; line-height: 23px; } #details { font-size: 15px; line-height: 20px; }
   .case, .case b { font-size: 14px; }
   #musique { position: static; height: 200px; padding: 10px 14px 0; -webkit-flex-wrap: wrap; flex-wrap: wrap; } #titre { width: 160px; padding: 0 10px; }
@@ -165,7 +191,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
 <section id="meteo">
   <div class="row">
     <div class="grow"><div id="heure">--:--</div><div id="date"></div></div>
-    <button id="ville" type="button">Ville</button>
+    <div id="cote"><button id="ville" type="button">Ville</button><div id="rappels"></div></div>
   </div>
   <div class="row">
     <div id="icone"></div><div id="temp">–°</div>
@@ -182,14 +208,40 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
 </section>
 
 <section id="courses">
-  <div class="row tete"><h2 class="grow">Courses</h2><div id="reste"></div></div>
-  <form id="ajout" class="row" action="#">
-    <div class="grow"><input id="article" type="text" placeholder="Ajouter un article" aria-label="Ajouter un article" autocomplete="off" maxlength="80"></div>
-    <button type="submit">Ajouter</button>
-  </form>
-  <div id="idees"></div>
-  <ul id="liste"></ul>
-  <div id="pied" hidden><button id="vider" type="button"></button></div>
+  <div id="menu" class="row"><button id="tCourses" type="button">Courses</button><button id="tNotes" type="button">Notes</button><button id="tMinuteur" type="button">Minuteur</button><button id="tDates" type="button">Dates</button></div>
+  <div class="page" id="pCourses">
+    <form id="ajout" class="row saisie" action="#">
+      <div class="grow"><input id="article" type="text" placeholder="Ajouter un article" aria-label="Ajouter un article" autocomplete="off" maxlength="80"></div>
+      <button type="submit">Ajouter</button>
+    </form>
+    <div id="alerteStock" class="message" hidden>La liste ne peut pas être enregistrée. Safari est peut-être en navigation privée.</div>
+    <div id="idees"></div>
+    <ul id="liste" class="defile"></ul>
+    <div id="pied" hidden><button id="vider" type="button"></button></div>
+  </div>
+  <div class="page" id="pNotes" hidden>
+    <form id="ajoutNote" class="row saisie" action="#">
+      <div class="grow"><input id="note" type="text" placeholder="Écrire une note" aria-label="Écrire une note" autocomplete="off" maxlength="200"></div>
+      <button type="submit">Ajouter</button>
+    </form>
+    <ul id="notes" class="defile lignes"></ul>
+  </div>
+  <div class="page" id="pMinuteur" hidden>
+    <div class="defile">
+      <div id="compte">0:00</div>
+      <div id="durees"></div>
+      <button id="stopMinuteur" type="button" hidden>Arrêter le minuteur</button>
+      <div class="message">La sonnerie suit le volume de l’iPad et se coupe en mode silencieux.</div>
+    </div>
+  </div>
+  <div class="page" id="pDates" hidden>
+    <form id="ajoutDate" action="#">
+      <div class="row saisie"><div class="grow"><input id="dNom" type="text" placeholder="Poubelle jaune, anniversaire…" aria-label="Nom du rappel" autocomplete="off" maxlength="60"></div><button type="submit">Ajouter</button></div>
+      <div class="row reglages"><input id="dJour" type="date" aria-label="Prochaine date"><select id="dRepet" aria-label="Répétition"><option value="7">Chaque semaine</option><option value="14">Une semaine sur deux</option><option value="an">Chaque année</option><option value="non">Une seule fois</option></select></div>
+      <div class="message" id="mDate">Choisissez la prochaine date. Le rappel s’affiche sous la ville, la veille et le jour même.</div>
+    </form>
+    <ul id="dates" class="defile lignes"></ul>
+  </div>
 </section>
 
 <section id="musique" class="row">
@@ -207,6 +259,16 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
     <button class="action principal" type="submit">Chercher</button><button class="action fermer" type="button">Fermer</button>
     <div class="message" id="mVille"></div><div id="resultats"></div>
   </form>
+  <div id="fRayon" class="fenetre" hidden>
+    <h2 id="rayonTitre"></h2>
+    <div id="rayons"></div>
+    <button class="action fermer" type="button">Fermer</button>
+  </div>
+  <div id="fSonne" class="fenetre" hidden>
+    <h2>C’est l’heure !</h2>
+    <div class="message" id="sonneTexte"></div>
+    <button class="action principal" id="stopSonne" type="button">Arrêter la sonnerie</button>
+  </div>
   <form id="fRadio" class="fenetre" action="#" hidden>
     <h2 id="rTitre"></h2>
     <label for="rNom">Nom</label><input id="rNom" type="text" autocomplete="off" maxlength="40">
@@ -233,7 +295,16 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
     { nom: 'FIP Jazz', url: RF + 'fipjazz-midfi.mp3?id=radiofrance' },
     { nom: 'FIP Rock', url: RF + 'fiprock-midfi.mp3?id=radiofrance' },
     { nom: 'FIP Groove', url: RF + 'fipgroove-midfi.mp3?id=radiofrance' },
-    { nom: 'France Info', url: RF + 'franceinfo-midfi.mp3?id=radiofrance' }
+    { nom: 'France Info', url: RF + 'franceinfo-midfi.mp3?id=radiofrance' },
+    { nom: 'France Culture', url: RF + 'franceculture-midfi.mp3?id=radiofrance' },
+    { nom: 'Classique facile', url: RF + 'francemusiqueeasyclassique-midfi.mp3?id=radiofrance' },
+    { nom: 'Opéra', url: RF + 'francemusiqueopera-midfi.mp3?id=radiofrance' },
+    { nom: 'FIP Pop', url: RF + 'fippop-midfi.mp3?id=radiofrance' },
+    { nom: 'FIP Reggae', url: RF + 'fipreggae-midfi.mp3?id=radiofrance' },
+    { nom: 'FIP Monde', url: RF + 'fipworld-midfi.mp3?id=radiofrance' },
+    { nom: 'FIP Électro', url: RF + 'fipelectro-midfi.mp3?id=radiofrance' },
+    { nom: 'FIP Hip-hop', url: RF + 'fiphiphop-midfi.mp3?id=radiofrance' },
+    { nom: 'Mouv’', url: RF + 'mouv-midfi.mp3?id=radiofrance' }
   ];
   // Directs officiels des chaînes, au format HLS que Safari lit sans application.
   var CHAINES = [
@@ -348,7 +419,14 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
     $('icone').innerHTML = dessin(c.weather_code, c.is_day === 1);
     $('temp').textContent = deg(c.temperature_2m);
     $('ciel').textContent = mots(c.weather_code);
-    $('details').textContent = 'Ressenti ' + deg(c.apparent_temperature) + ', vent ' + Math.round(c.wind_speed_10m) + ' km/h';
+    vide($('details'));
+    $('details').appendChild(el('div', '', 'Ressenti ' + deg(c.apparent_temperature) + ', vent ' + Math.round(c.wind_speed_10m) + ' km/h'));
+    if (j.sunrise && j.sunset) {
+      $('details').appendChild(el('div', '', 'Soleil ' + heureDe(j.sunrise[0]) + ' à ' + heureDe(j.sunset[0]) +
+        (j.uv_index_max && typeof j.uv_index_max[0] === 'number' ? ', UV max ' + Math.round(j.uv_index_max[0]) : '')));
+    }
+    p = pluieProche(d);
+    if (p) { $('details').appendChild(el('div', '', p)); }
     vide($('heures')); vide($('jours'));
     // Dates comparées comme du texte : les vieux Safari lisent mal les dates ISO.
     while (debut < h.time.length && h.time[debut] <= c.time) { debut++; }
@@ -365,6 +443,18 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
       $('jours').appendChild(caseMeteo(nom, j.weather_code[i], true, deg(j.temperature_2m_max[i]) + ' ', deg(j.temperature_2m_min[i]), 'min'));
     }
   }
+  function heureDe(iso) { return parseInt(iso.substr(11, 2), 10) + ':' + iso.substr(14, 2); }
+  function pluieProche(d) {
+    var q = d.minutely_15, i, n = 0;
+    if (!q || !q.precipitation) { return ''; }
+    // Quarts d'heure à venir : le premier contient l'instant présent.
+    for (i = 0; i < q.time.length && n < 5; i++) {
+      if (q.time[i] < d.current.time) { continue; }
+      if (q.precipitation[i] >= 0.1) { return n === 0 ? 'Précipitations en cours ou imminentes' : 'Précipitations vers ' + heureDe(q.time[i]); }
+      n++;
+    }
+    return n ? 'Pas de pluie dans l’heure' : '';
+  }
   function etat(m, erreur) {
     var t = m ? new Date(m.t) : null, texte = '';
     if (t) { texte = 'Météo du ' + t.getDate() + '/' + deux(t.getMonth() + 1) + ' à ' + t.getHours() + ':' + deux(t.getMinutes()); }
@@ -373,26 +463,28 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
     $('etat').textContent = texte;
   }
   var minuteur;
-  function meteo() {
+  function meteo(simple) {
     var n = ++numero;
     clearTimeout(minuteur);
     $('ville').textContent = ville.nom;
     json('api.open-meteo.com/v1/forecast?latitude=' + ville.lat + '&longitude=' + ville.lon +
       '&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m' +
       '&hourly=temperature_2m,weather_code,precipitation_probability,is_day' +
-      '&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=6',
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min' + (simple === true ? '' : ',sunrise,sunset,uv_index_max&minutely_15=precipitation&forecast_minutely_15=6') +
+      '&timezone=auto&forecast_days=6',
       function (d) {
         if (n !== numero) { return; }
         var m = { t: new Date().getTime(), d: d };
         try { afficher(m); garder('meteo', m); etat(m); } catch (e) { etat(lire('meteo', null), true); }
-        minuteur = setTimeout(meteo, 20 * 60000);
+        minuteur = setTimeout(function () { meteo(); }, 20 * 60000);
       },
       function () {
         if (n !== numero) { return; }
+        if (simple !== true) { meteo(true); return; } // les données en plus ne doivent jamais priver de la météo de base
         var m = lire('meteo', null);
         if (!m) { $('ciel').textContent = 'Météo indisponible'; }
         etat(m, true);
-        minuteur = setTimeout(meteo, 3 * 60000);
+        minuteur = setTimeout(function () { meteo(); }, 3 * 60000);
       });
   }
   (function () {
@@ -405,11 +497,11 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   /* ===== Fenêtres ===== */
   function montrer(id) {
     $('voile').hidden = false;
-    ['fVille', 'fRadio'].forEach(function (f) { $(f).hidden = f !== id; });
+    ['fVille', 'fRadio', 'fRayon', 'fSonne'].forEach(function (f) { $(f).hidden = f !== id; });
   }
   function ouvrir(id, champ) { montrer(id); $(champ).focus(); }
   function fermer() { if (document.activeElement) { document.activeElement.blur(); } $('voile').hidden = true; window.scrollTo(0, 0); }
-  $('voile').onclick = function (e) { if (e.target === this || e.target.className.indexOf('fermer') >= 0) { fermer(); } };
+  $('voile').onclick = function (e) { if ((e.target === this && $('fSonne').hidden) || e.target.className.indexOf('fermer') >= 0) { fermer(); } };
   $('ville').onclick = function () { $('qVille').value = ''; $('mVille').textContent = ''; vide($('resultats')); ouvrir('fVille', 'qVille'); };
   $('fVille').onsubmit = function (e) {
     e.preventDefault();
@@ -445,26 +537,89 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   }
   function sauver() {
     dessinerCourses();
-    if (!garder('courses', liste)) { $('reste').textContent = 'Non enregistré (navigation privée ?)'; }
+    $('alerteStock').hidden = garder('courses', liste);
+  }
+  var RAYONS = [
+    ['Fruits et légumes', 'fruit legume salade tomate pomme poire banane orange citron clementine mandarine fraise framboise raisin kiwi melon pasteque peche abricot prune cerise ananas mangue avocat carotte courgette aubergine poivron concombre radis poireau oignon echalote ail patate brocoli chou champignon epinard haricot endive navet betterave celeri fenouil persil basilic menthe coriandre gingembre artichaut asperge potiron courge'],
+    ['Boulangerie', 'pain baguette brioche croissant viennoiserie biscotte gateau tarte'],
+    ['Frais', 'lait beurre creme fromage yaourt yogourt oeuf skyr mozzarella emmental gruyere comte parmesan camembert feta chevre margarine compote dessert'],
+    ['Viande et poisson', 'viande poulet boeuf porc veau agneau dinde canard steak saucisse merguez lardon jambon saucisson pate charcuterie poisson saumon cabillaud truite crevette moule'],
+    ['Épicerie', 'pates riz semoule farine sucre sel poivre huile vinaigre moutarde ketchup mayonnaise sauce epice conserve thon sardine lentille quinoa cereale muesli confiture miel chocolat biscuit gateaux bonbon chips cafe the tisane infusion bouillon soupe levure noix amande'],
+    ['Boissons', 'eau jus soda coca limonade sirop biere vin cidre champagne whisky rhum'],
+    ['Surgelés', 'surgele glace sorbet frite pizza glacon'],
+    ['Hygiène et maison', 'savon shampoing shampooing dentifrice brosse deodorant rasoir coton mouchoir couche serviette lessive adoucissant eponge javel sac pile ampoule nettoyant desinfectant aluminium croquette litiere sopalin toilette vaisselle papier gel']
+  ];
+  var EXPRESSIONS = [['pomme de terre', 0], ['pate a tartiner', 4], ['pate feuilletee', 2], ['pate brisee', 2], ['pate a pizza', 2], ['pain de mie', 1], ['lait de toilette', 7],
+    ['creme solaire', 7], ['creme hydratante', 7], ['sac poubelle', 7], ['huile essentielle', 7], ['liquide vaisselle', 7], ['papier toilette', 7], ['fruit de mer', 3], ['petits gateaux', 4], ['lait de coco', 4], ['compote', 4]];
+  var AUTRES = 'Autres', choixRayons = lire('rayons', {});
+  function brut(t) {
+    t = t.toLowerCase().replace(/œ/g, 'oe');
+    if (t.normalize) { t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    return t;
+  }
+  function rayonDe(nom) {
+    var t = brut(nom), mots = t.split(/[^a-z]+/), sing, i, k, liste1;
+    if (choixRayons[t]) { return choixRayons[t]; }
+    sing = ' ' + mots.map(function (m) { return m.length > 3 ? m.replace(/[sx]$/, '') : m; }).join(' ') + ' ';
+    for (i = 0; i < EXPRESSIONS.length; i++) {
+      if (sing.indexOf(' ' + EXPRESSIONS[i][0] + ' ') >= 0 || t.indexOf(EXPRESSIONS[i][0]) >= 0) { return RAYONS[EXPRESSIONS[i][1]][0]; }
+    }
+    if (mots.some(function (m) { return m.indexOf('surgele') === 0; })) { return 'Surgelés'; }
+    // Le premier mot reconnu décide : « jus d'orange » va aux boissons.
+    for (i = 0; i < mots.length; i++) {
+      if (!mots[i]) { continue; }
+      for (k = 0; k < RAYONS.length; k++) {
+        liste1 = ' ' + RAYONS[k][1] + ' ';
+        if (liste1.indexOf(' ' + mots[i] + ' ') >= 0) { return RAYONS[k][0]; }
+      }
+      for (k = 0; k < RAYONS.length; k++) {
+        liste1 = ' ' + RAYONS[k][1] + ' ';
+        if (mots[i].length > 3 && liste1.indexOf(' ' + mots[i].replace(/[sx]$/, '') + ' ') >= 0) { return RAYONS[k][0]; }
+      }
+    }
+    return AUTRES;
+  }
+  function choisirRayon(a) {
+    $('rayonTitre').textContent = 'Rayon pour « ' + a.nom + ' »';
+    vide($('rayons'));
+    RAYONS.map(function (r) { return r[0]; }).concat(AUTRES).forEach(function (r) {
+      var b = el('button', 'choix', r);
+      b.onclick = function () { choixRayons[brut(a.nom)] = r; garder('rayons', choixRayons); fermer(); dessinerCourses(); };
+      $('rayons').appendChild(b);
+    });
+    montrer('fRayon');
   }
   function dessinerCourses() {
-    var u = $('liste'), faits = 0, reste, idees;
+    var u = $('liste'), faits = 0, reste, idees, haut = u.scrollTop;
     vide(u);
-    [false, true].forEach(function (etape) {
-      liste.forEach(function (a) {
-        if (a.fait !== etape) { return; }
-        if (a.fait) { faits++; }
-        var li = el('li', a.fait ? 'fait' : ''), b = el('button'), r = el('span', 'rond'), ligne = el('div', 'row'); // Safari 10 : pas de flex directement sur un bouton
-        if (a.fait) { r.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M6 12l4 5 8-10"/></svg>'; }
-        b.setAttribute('aria-pressed', a.fait ? 'true' : 'false');
-        ligne.appendChild(r); ligne.appendChild(el('span', 'texte grow', a.nom)); b.appendChild(ligne);
-        b.onclick = function () { a.fait = !a.fait; sauver(); };
-        li.appendChild(b); u.appendChild(li);
-      });
+    function ligneCourse(a) {
+      var li = el('li', a.fait ? 'row fait' : 'row'), b = el('button', 'article'), r = el('span', 'rond'), ligne = el('div', 'row'), g = el('div', 'grow'), d; // Safari 10 : pas de flex directement sur un bouton
+      if (a.fait) { r.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M6 12l4 5 8-10"/></svg>'; }
+      b.setAttribute('aria-pressed', a.fait ? 'true' : 'false');
+      ligne.appendChild(r); ligne.appendChild(el('span', 'texte grow', a.nom)); b.appendChild(ligne);
+      b.onclick = function () { a.fait = !a.fait; sauver(); };
+      g.appendChild(b); li.appendChild(g);
+      if (!a.fait) {
+        d = el('button', 'ranger', 'Rayon');
+        d.setAttribute('aria-label', 'Changer le rayon de ' + a.nom);
+        d.onclick = function () { choisirRayon(a); };
+        li.appendChild(d);
+      }
+      u.appendChild(li);
+    }
+    function groupe(titre, articles) {
+      if (!articles.length) { return; }
+      u.appendChild(el('li', 'rayon', titre)); articles.forEach(ligneCourse);
+    }
+    RAYONS.map(function (r) { return r[0]; }).concat(AUTRES).forEach(function (r) {
+      groupe(r, liste.filter(function (a) { return !a.fait && rayonDe(a.nom) === r; }));
     });
+    idees = liste.filter(function (a) { return a.fait; });
+    faits = idees.length; groupe('Déjà pris', idees);
+    u.scrollTop = haut;
     reste = liste.length - faits;
     if (!liste.length) { u.appendChild(el('li', 'vide', 'La liste est vide. Écrivez un article ou touchez une suggestion.')); }
-    $('reste').textContent = !liste.length ? '' : reste ? reste + ' à acheter' : 'Tout est pris';
+    $('tCourses').textContent = 'Courses' + (reste ? ' (' + reste + ')' : '');
     $('pied').hidden = !faits && !retires;
     $('vider').textContent = faits ? 'Retirer les articles cochés (' + faits + ')' : 'Annuler le retrait';
 
@@ -495,6 +650,146 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
     sauver();
   };
   dessinerCourses();
+
+  /* ===== Onglets de droite ===== */
+  function page(nom) {
+    ['Courses', 'Notes', 'Minuteur', 'Dates'].forEach(function (n) {
+      $('p' + n).hidden = n !== nom; $('t' + n).className = n === nom ? 'actif' : '';
+    });
+  }
+  ['Courses', 'Notes', 'Minuteur', 'Dates'].forEach(function (n) { $('t' + n).onclick = function () { page(n); }; });
+  page('Courses');
+  function boutonEffacer(action) {
+    // Deux touches pour effacer, contre les gestes involontaires.
+    var b = el('button', '', 'Effacer'), sur = false;
+    b.onclick = function () {
+      if (sur) { action(); return; }
+      sur = true; b.textContent = 'Confirmer';
+      setTimeout(function () { sur = false; b.textContent = 'Effacer'; }, 4000);
+    };
+    return b;
+  }
+
+  /* ===== Notes et dates ===== */
+  var notes = lire('notes', []), dates = lire('dates', []);
+  function numeroJour(a, m, j) { return Math.round(Date.UTC(a, m, j) / 86400000); }
+  function aujourdhui() { var d = new Date(); return numeroJour(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function prochaine(x) {
+    var p = x.jour.split('-'), n = numeroJour(+p[0], p[1] - 1, +p[2]), auj = aujourdhui(), pas, an;
+    if (n >= auj || x.repet === 'non') { return n; }
+    if (x.repet === 'an') {
+      an = new Date().getFullYear();
+      n = numeroJour(an, p[1] - 1, +p[2]);
+      return n >= auj ? n : numeroJour(an + 1, p[1] - 1, +p[2]);
+    }
+    pas = +x.repet;
+    return n + Math.ceil((auj - n) / pas) * pas;
+  }
+  function quand(n) {
+    var e = n - aujourdhui(), d;
+    if (e === 0) { return 'aujourd’hui'; }
+    if (e === 1) { return 'demain'; }
+    d = new Date(n * 86400000);
+    return JOURS[d.getUTCDay()] + ' ' + (d.getUTCDate() === 1 ? '1er' : d.getUTCDate()) + ' ' + MOIS[d.getUTCMonth()] + (e > 0 && e < 60 ? ', dans ' + e + ' jours' : '');
+  }
+  function dessinerMemo() {
+    var tri, r = $('rappels'), u = $('notes'), v = $('dates');
+    // Une date unique passée disparaît toute seule.
+    dates = dates.filter(function (x) { return x.repet !== 'non' || prochaine(x) >= aujourdhui(); });
+    tri = dates.slice().sort(function (a, b) { return prochaine(a) - prochaine(b); });
+    vide(r); vide(u); vide(v);
+    tri.forEach(function (x) {
+      var n = prochaine(x), li = el('li', 'row'), t = el('div', 'grow', x.nom);
+      if (n - aujourdhui() <= 1 && r.childNodes.length < 3) { r.appendChild(el('div', 'date', (n === aujourdhui() ? 'Aujourd’hui : ' : 'Demain : ') + x.nom)); }
+      t.appendChild(el('small', '', quand(n)));
+      li.appendChild(t);
+      li.appendChild(boutonEffacer(function () { dates = dates.filter(function (y) { return y !== x; }); garder('dates', dates); dessinerMemo(); }));
+      v.appendChild(li);
+    });
+    notes.forEach(function (t) {
+      var li = el('li', 'row');
+      if (r.childNodes.length < 3) { r.appendChild(el('div', '', t.texte)); }
+      li.appendChild(el('div', 'grow', t.texte));
+      li.appendChild(boutonEffacer(function () { notes = notes.filter(function (y) { return y !== t; }); garder('notes', notes); dessinerMemo(); }));
+      u.appendChild(li);
+    });
+    if (!notes.length) { u.appendChild(el('li', 'vide', 'Aucune note. Les premières s’affichent aussi à côté de l’heure.')); }
+    if (!dates.length) { v.appendChild(el('li', 'vide', 'Aucun rappel pour l’instant.')); }
+  }
+  $('ajoutNote').onsubmit = function (e) {
+    e.preventDefault();
+    var t = $('note').value.trim();
+    if (!t) { return; }
+    notes.unshift({ texte: t }); $('note').value = ''; garder('notes', notes); dessinerMemo();
+  };
+  $('ajoutDate').onsubmit = function (e) {
+    e.preventDefault();
+    var n = $('dNom').value.trim(), j = $('dJour').value;
+    if (!n || !/^\d{4}-\d\d-\d\d$/.test(j)) { $('mDate').textContent = 'Indiquez un nom et une date.'; return; }
+    var x = { nom: n, jour: j, repet: $('dRepet').value };
+    if (x.repet === 'non' && prochaine(x) < aujourdhui()) { $('mDate').textContent = 'Cette date est déjà passée.'; return; }
+    dates.push(x); garder('dates', dates);
+    $('dNom').value = ''; $('mDate').textContent = 'Ajouté : ' + n + ', ' + quand(prochaine(x)) + '.';
+    dessinerMemo();
+  };
+  var jourAffiche = aujourdhui();
+  setInterval(function () { if (aujourdhui() !== jourAffiche) { jourAffiche = aujourdhui(); dessinerMemo(); } }, 30000);
+  dessinerMemo();
+
+  /* ===== Minuteur ===== */
+  var fin = lire('minuteur', 0), ctx = null, sonnerie = null;
+  function preparerSon() {
+    // iOS n'autorise le son que s'il est préparé pendant un toucher.
+    var C = window.AudioContext || window.webkitAudioContext, b, n;
+    try {
+      if (!ctx && C) { ctx = new C(); }
+      if (!ctx) { return; }
+      if (ctx.resume) { ctx.resume(); }
+      b = ctx.createBuffer(1, 1, 22050); n = ctx.createBufferSource(); n.buffer = b; n.connect(ctx.destination); n.start(0);
+    } catch (e) {}
+  }
+  function bip() {
+    if (!ctx) { return; }
+    try {
+      if (ctx.state !== 'running' && ctx.resume) { ctx.resume(); }
+      [0, 0.25, 0.5].forEach(function (d) {
+        var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + d;
+        o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.6, t + 0.02); g.gain.linearRampToValueAtTime(0.0001, t + 0.18);
+        o.start(t); o.stop(t + 0.2);
+      });
+    } catch (e) {}
+  }
+  function sonner() {
+    var retard = Math.floor((new Date().getTime() - fin) / 60000), n = 0;
+    fin = 0; garder('minuteur', 0);
+    $('sonneTexte').textContent = retard > 0 ? 'Le minuteur s’est terminé il y a ' + retard + ' min.' : 'Le minuteur est terminé.';
+    if (document.activeElement) { document.activeElement.blur(); }
+    montrer('fSonne'); bip();
+    clearInterval(sonnerie);
+    sonnerie = setInterval(function () { bip(); if (++n > 60) { clearInterval(sonnerie); } }, 2000);
+  }
+  function minuteurTic() {
+    var s;
+    if (fin && fin <= new Date().getTime()) { sonner(); }
+    s = fin ? Math.ceil((fin - new Date().getTime()) / 1000) : 0;
+    s = Math.floor(s / 60) + ':' + deux(s % 60);
+    $('compte').textContent = s;
+    $('tMinuteur').textContent = fin ? s : 'Minuteur';
+    $('stopMinuteur').hidden = !fin;
+  }
+  [1, 3, 5, 10, 15, 30].forEach(function (m) {
+    var b = el('button', '', '+ ' + m + ' min');
+    b.onclick = function () {
+      preparerSon();
+      fin = Math.min((fin || new Date().getTime()) + m * 60000, new Date().getTime() + 599 * 60000);
+      garder('minuteur', fin); minuteurTic();
+    };
+    $('durees').appendChild(b);
+  });
+  $('stopMinuteur').onclick = function () { fin = 0; garder('minuteur', 0); minuteurTic(); };
+  $('stopSonne').onclick = function () { clearInterval(sonnerie); fermer(); };
+  setInterval(minuteurTic, 500); minuteurTic();
 
   /* ===== Musique ===== */
   var audio = $('audio'), perso = lire('radios', []), actuelle = null, voulu = false;
@@ -644,7 +939,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   dessinerRadios();
 
   /* ===== Mise à jour automatique (l'iPad garde longtemps les anciennes pages en mémoire) ===== */
-  function occupe() { return voulu || !!chaine || !$('voile').hidden || !!$('article').value || !!retires; }
+  function occupe() { return voulu || !!chaine || !!fin || !!$('note').value || !!$('dNom').value || !$('voile').hidden || !!$('article').value || !!retires; }
   function nouvelleVersion(force) {
     if (location.protocol === 'file:') { return; }
     var x = new XMLHttpRequest();
@@ -661,7 +956,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
     };
     x.send();
   }
-  $('actualiser').onclick = function () { $('etat').textContent = 'Actualisation…'; meteo(); nouvelleVersion(true); };
+  $('actualiser').onclick = function () { $('etat').textContent = 'Actualisation…'; meteo(); nouvelleVersion(!fin); };
   nouvelleVersion();
   setInterval(function () { nouvelleVersion(); }, 30 * 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { nouvelleVersion(); } });
