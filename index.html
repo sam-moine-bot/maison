@@ -202,11 +202,6 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
     <button class="action principal" type="submit">Ajouter</button><button class="action fermer" type="button">Fermer</button>
     <div class="message" id="mRadio"></div><div id="mesRadios"></div>
   </form>
-  <div id="fAlerte" class="fenetre" hidden>
-    <h2>Application introuvable</h2>
-    <div class="message" id="alerteTexte"></div>
-    <button class="action principal fermer" type="button">Fermer</button>
-  </div>
 </div>
 
 <audio id="audio" preload="none"></audio>
@@ -229,7 +224,6 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   ];
   // Les adresses https ouvrent l'appli si elle est installée et le permet, sinon le site dans Safari.
   var APPLIS = [
-    { nom: 'Spotify', url: 'spotify:' },
     { nom: 'TV d’Orange', url: 'https://tv.orange.fr/' }
   ];
   var IDEES = ['Lait', 'Pain', 'Œufs', 'Beurre', 'Fruits', 'Café', 'Pâtes', 'Fromage'];
@@ -395,7 +389,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   /* ===== Fenêtres ===== */
   function montrer(id) {
     $('voile').hidden = false;
-    ['fVille', 'fRadio', 'fAlerte'].forEach(function (f) { $(f).hidden = f !== id; });
+    ['fVille', 'fRadio'].forEach(function (f) { $(f).hidden = f !== id; });
   }
   function ouvrir(id, champ) { montrer(id); $(champ).focus(); }
   function fermer() { if (document.activeElement) { document.activeElement.blur(); } $('voile').hidden = true; window.scrollTo(0, 0); }
@@ -496,25 +490,12 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
     APPLIS.concat(mesApplis).forEach(function (a) {
       var l = el('a', '', a.nom);
       l.href = a.url;
-      if (/^https?:/i.test(a.url)) { l.target = '_blank'; l.rel = 'noopener'; }
-      else { l.onclick = function () { verifierAppli(a.nom); }; }
+      l.target = '_blank'; l.rel = 'noopener';
       $('stations').appendChild(l);
     });
     var plus = el('button', '', 'Ajouter un raccourci');
     plus.onclick = ouvrirAjout;
     $('stations').appendChild(plus);
-  }
-  function verifierAppli(nom) {
-    // Si la page est toujours au premier plan après 2,5 s, c'est que l'appli ne s'est pas ouverte.
-    var debut = new Date().getTime(), parti = false;
-    function part() { if (document.hidden) { parti = true; } }
-    document.addEventListener('visibilitychange', part);
-    setTimeout(function () {
-      document.removeEventListener('visibilitychange', part);
-      if (parti || document.hidden || new Date().getTime() - debut > 4000) { return; }
-      $('alerteTexte').textContent = nom + ' ne s’est pas ouvert. L’application n’est sans doute pas installée sur cet iPad.';
-      montrer('fAlerte');
-    }, 2500);
   }
   function changer(o) { onglet = o; dessinerRadios(); $('stations').scrollLeft = 0; }
   $('oRadios').onclick = function () { changer('radios'); };
@@ -522,7 +503,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   function ouvrirAjout() {
     var radio = onglet === 'radios';
     $('rTitre').textContent = radio ? 'Ajouter une radio' : 'Ajouter un raccourci';
-    $('rAide').textContent = radio ? 'Adresse du flux audio (MP3 ou AAC)' : 'Adresse d’un site ou lien d’une playlist Spotify';
+    $('rAide').textContent = radio ? 'Adresse du flux audio (MP3 ou AAC)' : 'Adresse du site';
     $('rNom').value = ''; $('rUrl').value = ''; $('mRadio').textContent = '';
     dessinerPerso(); ouvrir('fRadio', 'rNom');
   }
@@ -590,11 +571,9 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   }
   $('fRadio').onsubmit = function (e) {
     e.preventDefault();
-    var n = $('rNom').value.trim(), u = $('rUrl').value.trim(), sp;
+    var n = $('rNom').value.trim(), u = $('rUrl').value.trim();
     if (onglet === 'applis') {
-      sp = /open\.spotify\.com\/(?:intl-\w+\/)?(playlist|album|artist|track|show|episode)\/(\w+)/i.exec(u);
-      if (sp) { u = 'spotify:' + sp[1].toLowerCase() + ':' + sp[2]; }
-      if (!n || !/^(https?:\/\/.+|spotify:.*)/i.test(u)) { $('mRadio').textContent = 'Indiquez un nom et une adresse qui commence par https:// ou un lien Spotify.'; return; }
+      if (!n || !/^https?:\/\/.+/i.test(u)) { $('mRadio').textContent = 'Indiquez un nom et une adresse qui commence par http:// ou https://.'; return; }
       mesApplis.push({ nom: n, url: u }); garder('applis', mesApplis);
       fermer(); dessinerRadios(); return;
     }
