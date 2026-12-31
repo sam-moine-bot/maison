@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maison</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Maison">
+<meta name="format-detection" content="telephone=no">
+<!-- Compatible vieux Safari : pas de grid, pas de gap, pas de variables CSS, JavaScript ES5. -->
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+html, body { height: 100%; }
+body {
+  font-family: "Avenir Next", Avenir, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #12283c; background: #cfe3f1; overflow: hidden;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+button, input { font: inherit; color: inherit; border: 0; border-radius: 0; background: none; -webkit-appearance: none; appearance: none; }
+button { cursor: pointer; touch-action: manipulation; }
+button:focus, input:focus { outline: 3px solid #e8a200; outline-offset: -3px; }
+.row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.grow { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; }
+[hidden] { display: none !important; }
+
+/* ---------- Météo ---------- */
+#meteo {
+  position: absolute; left: 0; top: 0; bottom: 108px; width: 57%;
+  padding: 22px 30px 18px;
+  display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+  -webkit-justify-content: space-between; justify-content: space-between;
+  background: #cfe3f1;
+  background-image: linear-gradient(to bottom, #a9cde8, #e4f0f7);
+}
+#meteo > * { -webkit-flex-shrink: 0; flex-shrink: 0; }
+::-webkit-input-placeholder { color: #566d80; }
+.nuit #courses ::-webkit-input-placeholder { color: #a5bacb; }
+#heure { font-size: 104px; line-height: 100px; font-weight: 500; letter-spacing: -3px; margin-left: -5px; font-variant-numeric: tabular-nums; }
+#date { font-size: 22px; line-height: 30px; }
+#date:first-letter { text-transform: uppercase; }
+#ville { font-size: 17px; min-height: 44px; padding: 0 14px; margin-right: -14px; text-decoration: underline; -webkit-align-self: flex-start; align-self: flex-start; }
+#icone { width: 104px; height: 104px; margin: 0 18px 0 -6px; }
+#temp { font-size: 68px; line-height: 70px; font-weight: 500; letter-spacing: -2px; margin-right: 20px; white-space: nowrap; }
+#ciel { font-size: 22px; line-height: 28px; font-weight: 600; }
+#details { font-size: 17px; line-height: 24px; }
+.bande { display: -webkit-flex; display: flex; border-top: 1px solid rgba(18,40,60,.25); padding-top: 10px; min-height: 104px; }
+.case { -webkit-flex: 1 1 0%; flex: 1 1 0%; text-align: center; font-size: 16px; line-height: 21px; }
+.case svg { width: 38px; height: 38px; display: block; margin: 1px auto; }
+.case b { font-size: 18px; font-weight: 600; }
+.case .min, .case .pluie { font-size: 16px; color: #38546b; }
+#etat { font-size: 14px; line-height: 18px; color: #38546b; }
+.svg { display: block; }
+.soleil { fill: #f2ae00; stroke: #f2ae00; }
+.lune { fill: #f4d67a; }
+.nuage { fill: #ffffff; stroke: #6d8ba3; }
+.gris { fill: #8fa6b8; stroke: #6d8ba3; }
+.goutte { stroke: #1c6fb8; }
+.flocon { fill: #1c6fb8; }
+.eclair { fill: #f2ae00; stroke: #8a6100; }
+.brume { stroke: #6d8ba3; }
+
+/* ---------- Courses ---------- */
+#courses {
+  position: absolute; right: 0; top: 0; bottom: 108px; width: 43%;
+  background: #fff; padding: 22px 0 0;
+  display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+}
+#courses > * { -webkit-flex-shrink: 0; flex-shrink: 0; }
+h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
+.tete { padding: 0 24px 12px; }
+#reste { font-size: 17px; color: #4c6275; }
+#ajout { margin: 0 24px; background: #edf2f6; }
+#ajout input { height: 52px; width: 100%; padding: 0 14px; font-size: 20px; }
+#ajout button { height: 52px; padding: 0 18px; background: #12283c; color: #fff; font-size: 17px; font-weight: 600; }
+#idees { padding: 8px 20px 4px; height: 56px; overflow: hidden; }
+#idees button { height: 44px; padding: 0 12px; margin: 0 4px 10px; font-size: 17px; background: #edf2f6; }
+#courses > #liste {
+  list-style: none; -webkit-flex: 1 1 0%; flex: 1 1 0%; min-height: 0;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 8px;
+}
+#liste li { border-top: 1px solid #dbe4eb; }
+#liste button { width: 100%; min-height: 54px; padding: 8px 24px; text-align: left; font-size: 21px; line-height: 27px; }
+#liste .rond { width: 28px; height: 28px; border: 2px solid #56718a; border-radius: 50%; margin-right: 16px; -webkit-flex: none; flex: none; }
+#liste .texte { word-wrap: break-word; overflow-wrap: break-word; }
+#liste .fait .texte { text-decoration: line-through; color: #5b7082; }
+#liste .fait .rond { background: #2b7a4b; border-color: #2b7a4b; }
+#liste .fait .rond svg { display: block; width: 24px; height: 24px; }
+#liste .vide { padding: 28px 24px; font-size: 19px; line-height: 27px; color: #4c6275; }
+#pied { border-top: 1px solid #dbe4eb; }
+#pied button { width: 100%; height: 50px; font-size: 17px; font-weight: 600; }
+
+/* ---------- Musique ---------- */
+#musique { position: absolute; left: 0; right: 0; bottom: 0; height: 108px; background: #12283c; color: #fff; padding-left: 26px; }
+#jouer { width: 68px; height: 68px; border-radius: 50%; background: #f2ae00; -webkit-flex: none; flex: none; }
+#jouer svg { display: block; width: 68px; height: 68px; fill: #12283c; }
+#titre { width: 200px; padding: 0 16px; -webkit-flex: none; flex: none; }
+#nom { font-size: 20px; line-height: 26px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#son { font-size: 15px; line-height: 20px; color: #c3d3e0; }
+#stations { white-space: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; height: 108px; padding: 26px 26px 0 0; }
+#stations button { height: 56px; padding: 0 20px; margin-right: 8px; font-size: 18px; background: #274259; }
+#stations .actif { background: #fff; color: #12283c; font-weight: 600; }
+
+/* ---------- Fenêtres ---------- */
+#voile { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(8,20,32,.65); }
+.fenetre { position: absolute; left: 50%; top: 40px; width: 520px; max-width: 94%; -webkit-transform: translateX(-50%); transform: translateX(-50%); background: #fff; color: #12283c; padding: 24px; }
+.fenetre label { display: block; font-size: 17px; margin: 14px 0 6px; }
+.fenetre input { width: 100%; height: 50px; padding: 0 14px; font-size: 19px; background: #edf2f6; }
+.fenetre .action { height: 50px; padding: 0 20px; margin: 16px 8px 0 0; font-size: 18px; font-weight: 600; background: #edf2f6; }
+.fenetre .principal { background: #12283c; color: #fff; }
+.fenetre .choix { display: block; width: 100%; min-height: 48px; text-align: left; font-size: 18px; border-top: 1px solid #dbe4eb; }
+.message { font-size: 16px; line-height: 22px; padding-top: 12px; color: #4c6275; }
+
+/* ---------- Nuit ---------- */
+.nuit #meteo { color: #e6eef5; background: #0d1d2d; background-image: linear-gradient(to bottom, #0a1623, #1b3650); }
+.nuit .bande { border-color: rgba(230,238,245,.25); }
+.nuit .case .min, .nuit .case .pluie, .nuit #etat { color: #b3c6d6; }
+.nuit .goutte { stroke: #7dbdf2; } .nuit .flocon { fill: #cfe6fa; }
+.nuit #courses { background: #15293b; color: #e6eef5; }
+.nuit #ajout, .nuit #idees button { background: #243d53; }
+.nuit #ajout button { background: #e6eef5; color: #12283c; }
+.nuit #liste li, .nuit #pied { border-color: #2c465c; }
+.nuit #reste, .nuit #liste .vide, .nuit #liste .fait .texte { color: #a5bacb; }
+.nuit #musique { background: #081420; }
+
+/* ---------- iPad en portrait ---------- */
+@media (orientation: portrait) and (min-width: 600px) {
+  #meteo { width: 100%; bottom: auto; height: 520px; }
+  #courses { width: 100%; top: 520px; }
+  #heure { font-size: 84px; line-height: 82px; }
+}
+/* Safari avec barres et onglets : moins de hauteur */
+@media (orientation: landscape) and (max-height: 670px) {
+  #meteo { padding-top: 14px; padding-bottom: 10px; }
+  #heure { font-size: 80px; line-height: 78px; }
+  #icone { width: 84px; height: 84px; }
+}
+/* ---------- Téléphone ---------- */
+@media (max-width: 599px) {
+  body { overflow: auto; }
+  #meteo, #courses { position: static; width: 100%; }
+  #meteo { height: 540px; padding: 18px; } #courses { height: 520px; }
+  #heure { font-size: 80px; line-height: 80px; } #temp { font-size: 50px; margin-right: 10px; } #icone { width: 72px; height: 72px; margin-right: 8px; }
+  #ciel { font-size: 18px; line-height: 23px; } #details { font-size: 15px; line-height: 20px; }
+  .case, .case b { font-size: 14px; }
+  #musique { position: static; padding-left: 14px; } #titre { width: 140px; padding: 0 10px; }
+}
+</style>
+</head>
+<body>
+
+<section id="meteo">
+  <div class="row">
+    <div class="grow"><div id="heure">--:--</div><div id="date"></div></div>
+    <button id="ville" type="button">Ville</button>
+  </div>
+  <div class="row">
+    <div id="icone"></div><div id="temp">–°</div>
+    <div class="grow"><div id="ciel">Chargement…</div><div id="details"></div></div>
+  </div>
+  <div class="bande" id="heures"></div>
+  <div class="bande" id="jours"></div>
+  <div id="etat"></div>
+</section>
+
+<section id="courses">
+  <div class="row tete"><h2 class="grow">Courses</h2><div id="reste"></div></div>
+  <form id="ajout" class="row" action="#">
+    <div class="grow"><input id="article" type="text" placeholder="Ajouter un article" aria-label="Ajouter un article" autocomplete="off" maxlength="80"></div>
+    <button type="submit">Ajouter</button>
+  </form>
+  <div id="idees"></div>
+  <ul id="liste"></ul>
+  <div id="pied" hidden><button id="vider" type="button"></button></div>
+</section>
+
+<section id="musique" class="row">
+  <button id="jouer" type="button" aria-label="Écouter"></button>
+  <div id="titre"><div id="nom"></div><div id="son">À l’arrêt</div></div>
+  <div id="stations" class="grow"></div>
+</section>
+
+<div id="voile" hidden>
+  <form id="fVille" class="fenetre" action="#" hidden>
+    <h2>Choisir la ville</h2>
+    <label for="qVille">Nom de la ville</label>
+    <input id="qVille" type="text" autocomplete="off">
+    <button class="action principal" type="submit">Chercher</button><button class="action fermer" type="button">Fermer</button>
+    <div class="message" id="mVille"></div><div id="resultats"></div>
+  </form>
+  <form id="fRadio" class="fenetre" action="#" hidden>
+    <h2>Ajouter une radio</h2>
+    <label for="rNom">Nom</label><input id="rNom" type="text" autocomplete="off" maxlength="40">
+    <label for="rUrl">Adresse du flux audio (MP3 ou AAC)</label>
+    <input id="rUrl" type="url" autocomplete="off" autocapitalize="off" placeholder="https://…">
+    <button class="action principal" type="submit">Ajouter</button><button class="action fermer" type="button">Fermer</button>
+    <div class="message" id="mRadio"></div><div id="mesRadios"></div>
+  </form>
+</div>
+
+<audio id="audio" preload="none"></audio>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===== Réglages faciles à modifier ===== */
+  var VILLE_DEFAUT = { nom: 'Paris', lat: 48.8534, lon: 2.3488 };
+  var RF = 'https://icecast.radiofrance.fr/';
+  var RADIOS = [
+    { nom: 'FIP', url: RF + 'fip-midfi.mp3?id=radiofrance' },
+    { nom: 'France Inter', url: RF + 'franceinter-midfi.mp3?id=radiofrance' },
+    { nom: 'France Musique', url: RF + 'francemusique-midfi.mp3?id=radiofrance' },
+    { nom: 'FIP Jazz', url: RF + 'fipjazz-midfi.mp3?id=radiofrance' },
+    { nom: 'FIP Rock', url: RF + 'fiprock-midfi.mp3?id=radiofrance' },
+    { nom: 'FIP Groove', url: RF + 'fipgroove-midfi.mp3?id=radiofrance' },
+    { nom: 'France Info', url: RF + 'franceinfo-midfi.mp3?id=radiofrance' }
+  ];
+  var IDEES = ['Lait', 'Pain', 'Œufs', 'Beurre', 'Fruits', 'Café', 'Pâtes', 'Fromage'];
+
+  /* ===== Outils ===== */
+  function $(id) { return document.getElementById(id); }
+  function lire(cle, defaut) {
+    try { var v = JSON.parse(localStorage.getItem('maison.' + cle)); return v === null ? defaut : v; }
+    catch (e) { return defaut; }
+  }
+  function garder(cle, v) {
+    try { localStorage.setItem('maison.' + cle, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+  function el(tag, classe, texte) {
+    var n = document.createElement(tag);
+    if (classe) { n.className = classe; }
+    if (texte !== undefined) { n.appendChild(document.createTextNode(texte)); }
+    if (tag === 'button') { n.type = 'button'; }
+    return n;
+  }
+  function vide(n) { while (n.firstChild) { n.removeChild(n.firstChild); } }
+  function deux(n) { return (n < 10 ? '0' : '') + n; }
+  function json(chemin, ok, rate) {
+    // Les très vieux iPad refusent certains certificats : on réessaie en http quand la page le permet.
+    var essais = ['https://' + chemin];
+    if (location.protocol !== 'https:') { essais.push('http://' + chemin); }
+    (function essai(i) {
+      if (i >= essais.length) { rate(); return; }
+      var x = new XMLHttpRequest(), fini = false;
+      function suite() { if (!fini) { fini = true; essai(i + 1); } }
+      x.open('GET', essais[i], true);
+      x.timeout = 15000;
+      x.onload = function () {
+        if (fini) { return; }
+        var d;
+        try { d = JSON.parse(x.responseText); } catch (e) { suite(); return; }
+        if (x.status !== 200) { suite(); return; }
+        fini = true; ok(d);
+      };
+      x.onerror = suite; x.ontimeout = suite;
+      x.send();
+    })(0);
+  }
+
+  /* ===== Horloge ===== */
+  var JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  function horloge() {
+    var d = new Date(), j = d.getDate();
+    $('heure').textContent = d.getHours() + ':' + deux(d.getMinutes());
+    $('date').textContent = JOURS[d.getDay()] + ' ' + (j === 1 ? '1er' : j) + ' ' + MOIS[d.getMonth()];
+  }
+  horloge(); setInterval(horloge, 1000);
+
+  /* ===== Météo (Open-Meteo, sans compte) ===== */
+  var ville = lire('ville', VILLE_DEFAUT), numero = 0;
+  var NUAGE = 'M16 46a10 10 0 0 1 0-20 15 15 0 0 1 28-4 12 12 0 0 1 4 24z';
+  function nuage(c) { return '<path class="' + c + '" stroke-width="2" d="' + NUAGE + '"/>'; }
+  function astre(jour, petit) {
+    var t = petit ? 'transform="translate(20 -6) scale(.72)"' : '', r = '', a;
+    if (!jour) { return '<path class="lune" ' + t + ' d="M42 44A20 20 0 1 1 30 12a16 16 0 0 0 12 32z"/>'; }
+    for (a = 0; a < 360; a += 45) { r += '<path d="M32 6v7" transform="rotate(' + a + ' 32 32)"/>'; }
+    return '<g class="soleil" stroke-width="4" stroke-linecap="round" ' + t + '><circle cx="32" cy="32" r="12"/>' + r + '</g>';
+  }
+  function dessin(code, jour) {
+    var s;
+    if (code <= 1) { s = astre(jour); }
+    else if (code === 2) { s = astre(jour, true) + nuage('nuage'); }
+    else if (code === 3) { s = nuage('gris'); }
+    else if (code <= 48) { s = '<path class="brume" fill="none" stroke-width="4" stroke-linecap="round" d="M10 20h36M18 31h36M10 42h36M22 53h26"/>'; }
+    else if (code >= 95) { s = nuage('gris') + '<path class="eclair" stroke-width="1" d="M34 38l-12 14h8l-4 11 13-15h-8l5-10z"/>'; }
+    else if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+      s = nuage('nuage') + '<g class="flocon"><circle cx="19" cy="53" r="3"/><circle cx="32" cy="58" r="3"/><circle cx="45" cy="53" r="3"/></g>';
+    } else { s = nuage('gris') + '<path class="goutte" fill="none" stroke-width="4" stroke-linecap="round" d="M20 51l-3 8M33 51l-3 8M46 51l-3 8"/>'; }
+    return '<svg class="svg" viewBox="0 0 64 64" aria-hidden="true">' + s + '</svg>';
+  }
+  function mots(c) {
+    if (c === 0) { return 'Ciel dégagé'; }
+    if (c === 1) { return 'Plutôt dégagé'; }
+    if (c === 2) { return 'Éclaircies'; }
+    if (c === 3) { return 'Couvert'; }
+    if (c <= 48) { return 'Brouillard'; }
+    if (c <= 55) { return 'Bruine'; }
+    if (c === 56 || c === 57 || c === 66 || c === 67) { return 'Pluie verglaçante'; }
+    if (c <= 61) { return 'Pluie faible'; }
+    if (c === 63) { return 'Pluie'; }
+    if (c === 65) { return 'Forte pluie'; }
+    if (c <= 77) { return 'Neige'; }
+    if (c <= 82) { return 'Averses'; }
+    if (c <= 86) { return 'Averses de neige'; }
+    return 'Orage';
+  }
+  function deg(n) { return (Math.round(n) || 0) + '°'; }
+  function caseMeteo(haut, code, jour, bas, sous, classe) {
+    var n = el('div', 'case'), i = el('div');
+    n.appendChild(el('div', '', haut));
+    i.innerHTML = dessin(code, jour); n.appendChild(i);
+    n.appendChild(el('b', '', bas));
+    n.appendChild(el(classe === 'min' ? 'span' : 'div', classe, sous));
+    return n;
+  }
+  function theme(jour) { document.body.className = jour ? '' : 'nuit'; }
+  function afficher(m) {
+    var d = m.d, c = d.current, h = d.hourly, j = d.daily, i, k, debut = 0, p, nom;
+    theme(c.is_day === 1);
+    $('icone').innerHTML = dessin(c.weather_code, c.is_day === 1);
+    $('temp').textContent = deg(c.temperature_2m);
+    $('ciel').textContent = mots(c.weather_code);
+    $('details').textContent = 'Ressenti ' + deg(c.apparent_temperature) + ', vent ' + Math.round(c.wind_speed_10m) + ' km/h';
+    vide($('heures')); vide($('jours'));
+    // Dates comparées comme du texte : les vieux Safari lisent mal les dates ISO.
+    while (debut < h.time.length && h.time[debut] <= c.time) { debut++; }
+    for (i = 0; i < 6; i++) {
+      k = debut + i * 2;
+      if (k >= h.time.length) { break; }
+      p = h.precipitation_probability[k];
+      $('heures').appendChild(caseMeteo(parseInt(h.time[k].substr(11, 2), 10) + ' h', h.weather_code[k], h.is_day[k] === 1,
+        deg(h.temperature_2m[k]), p >= 10 ? 'pluie ' + p + ' %' : '', 'pluie'));
+    }
+    for (i = 1; i < j.time.length && i < 6; i++) {
+      p = j.time[i].split('-');
+      nom = i === 1 ? 'demain' : JOURS[new Date(+p[0], p[1] - 1, +p[2]).getDay()];
+      $('jours').appendChild(caseMeteo(nom, j.weather_code[i], true, deg(j.temperature_2m_max[i]) + ' ', deg(j.temperature_2m_min[i]), 'min'));
+    }
+  }
+  function etat(m, erreur) {
+    var t = m ? new Date(m.t) : null, texte = '';
+    if (t) { texte = 'Météo du ' + t.getDate() + '/' + deux(t.getMonth() + 1) + ' à ' + t.getHours() + ':' + deux(t.getMinutes()); }
+    if (erreur) { texte = (texte ? texte + '. ' : '') + 'Service météo injoignable, nouvel essai dans quelques minutes.'; }
+    else { texte += ', données Open-Meteo'; }
+    $('etat').textContent = texte;
+  }
+  var minuteur;
+  function meteo() {
+    var n = ++numero;
+    clearTimeout(minuteur);
+    $('ville').textContent = ville.nom;
+    json('api.open-meteo.com/v1/forecast?latitude=' + ville.lat + '&longitude=' + ville.lon +
+      '&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m' +
+      '&hourly=temperature_2m,weather_code,precipitation_probability,is_day' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=6',
+      function (d) {
+        if (n !== numero) { return; }
+        var m = { t: new Date().getTime(), d: d };
+        try { afficher(m); garder('meteo', m); etat(m); } catch (e) { etat(lire('meteo', null), true); }
+        minuteur = setTimeout(meteo, 20 * 60000);
+      },
+      function () {
+        if (n !== numero) { return; }
+        var m = lire('meteo', null);
+        if (!m) { $('ciel').textContent = 'Météo indisponible'; }
+        etat(m, true);
+        minuteur = setTimeout(meteo, 3 * 60000);
+      });
+  }
+  (function () {
+    var h = new Date().getHours(), m = lire('meteo', null);
+    theme(h >= 7 && h < 20);
+    if (m) { try { afficher(m); etat(m); } catch (e) {} }
+    meteo();
+  })();
+
+  /* ===== Fenêtres ===== */
+  function ouvrir(id, champ) { $('voile').hidden = false; $('fVille').hidden = id !== 'fVille'; $('fRadio').hidden = id !== 'fRadio'; $(champ).focus(); }
+  function fermer() { if (document.activeElement) { document.activeElement.blur(); } $('voile').hidden = true; window.scrollTo(0, 0); }
+  $('voile').onclick = function (e) { if (e.target === this || e.target.className.indexOf('fermer') >= 0) { fermer(); } };
+  $('ville').onclick = function () { $('qVille').value = ''; $('mVille').textContent = ''; vide($('resultats')); ouvrir('fVille', 'qVille'); };
+  $('fVille').onsubmit = function (e) {
+    e.preventDefault();
+    var q = $('qVille').value.trim();
+    if (q.length < 2) { return; }
+    vide($('resultats')); $('mVille').textContent = 'Recherche…';
+    json('geocoding-api.open-meteo.com/v1/search?count=5&language=fr&name=' + encodeURIComponent(q), function (d) {
+      var r = d.results || [];
+      $('mVille').textContent = r.length ? '' : 'Aucune ville trouvée. Vérifiez l’orthographe.';
+      r.forEach(function (v) {
+        var b = el('button', 'choix', [v.name, v.admin1, v.country].filter(Boolean).join(', '));
+        b.onclick = function () {
+          ville = { nom: v.name, lat: v.latitude, lon: v.longitude };
+          garder('ville', ville); garder('meteo', null);
+          $('temp').textContent = '–°'; $('ciel').textContent = 'Chargement…'; $('details').textContent = '';
+          $('icone').innerHTML = ''; vide($('heures')); vide($('jours')); $('etat').textContent = '';
+          fermer(); meteo();
+        };
+        $('resultats').appendChild(b);
+      });
+    }, function () { $('mVille').textContent = 'Recherche impossible. Vérifiez la connexion internet.'; });
+  };
+
+  /* ===== Courses ===== */
+  var liste = lire('courses', []), habitudes = lire('habitudes', {}), retires = null, minuteurRetires;
+  function pareil(a, b) { return a.toLowerCase() === b.toLowerCase(); }
+  function ajouter(nom) {
+    var i, trouve = false, cle = nom.toLowerCase();
+    for (i = 0; i < liste.length; i++) { if (pareil(liste[i].nom, nom)) { liste[i].fait = false; trouve = true; } }
+    if (!trouve) { liste.unshift({ nom: nom, fait: false }); }
+    habitudes[cle] = { nom: nom, n: (habitudes[cle] ? habitudes[cle].n : 0) + 1 };
+    garder('habitudes', habitudes); sauver(); $('liste').scrollTop = 0;
+  }
+  function sauver() {
+    dessinerCourses();
+    if (!garder('courses', liste)) { $('reste').textContent = 'Non enregistré (navigation privée ?)'; }
+  }
+  function dessinerCourses() {
+    var u = $('liste'), faits = 0, reste, idees;
+    vide(u);
+    [false, true].forEach(function (etape) {
+      liste.forEach(function (a) {
+        if (a.fait !== etape) { return; }
+        if (a.fait) { faits++; }
+        var li = el('li', a.fait ? 'fait' : ''), b = el('button'), r = el('span', 'rond'), ligne = el('div', 'row'); // Safari 10 : pas de flex directement sur un bouton
+        if (a.fait) { r.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M6 12l4 5 8-10"/></svg>'; }
+        b.setAttribute('aria-pressed', a.fait ? 'true' : 'false');
+        ligne.appendChild(r); ligne.appendChild(el('span', 'texte grow', a.nom)); b.appendChild(ligne);
+        b.onclick = function () { a.fait = !a.fait; sauver(); };
+        li.appendChild(b); u.appendChild(li);
+      });
+    });
+    reste = liste.length - faits;
+    if (!liste.length) { u.appendChild(el('li', 'vide', 'La liste est vide. Écrivez un article ou touchez une suggestion.')); }
+    $('reste').textContent = !liste.length ? '' : reste ? reste + ' à acheter' : 'Tout est pris';
+    $('pied').hidden = !faits && !retires;
+    $('vider').textContent = faits ? 'Retirer les articles cochés (' + faits + ')' : 'Annuler le retrait';
+
+    idees = Object.keys(habitudes).map(function (k) { return habitudes[k]; })
+      .sort(function (a, b) { return b.n - a.n; }).map(function (h) { return h.nom; });
+    IDEES.forEach(function (n) { if (!idees.some(function (x) { return pareil(x, n); })) { idees.push(n); } });
+    vide($('idees'));
+    idees.filter(function (n) { return !liste.some(function (a) { return !a.fait && pareil(a.nom, n); }); })
+      .slice(0, 8).forEach(function (n) {
+        var b = el('button', '', n); b.onclick = function () { ajouter(n); }; $('idees').appendChild(b);
+      });
+  }
+  $('ajout').onsubmit = function (e) {
+    e.preventDefault();
+    var v = $('article').value.trim();
+    if (v) { ajouter(v); $('article').value = ''; }
+  };
+  $('vider').onclick = function () {
+    var coches = liste.filter(function (a) { return a.fait; });
+    clearTimeout(minuteurRetires);
+    if (coches.length) {
+      retires = coches; liste = liste.filter(function (a) { return !a.fait; });
+      minuteurRetires = setTimeout(function () { retires = null; dessinerCourses(); }, 10000);
+    } else if (retires) {
+      liste = liste.concat(retires.filter(function (r) { return !liste.some(function (a) { return pareil(a.nom, r.nom); }); }));
+      retires = null;
+    }
+    sauver();
+  };
+  dessinerCourses();
+
+  /* ===== Musique ===== */
+  var audio = $('audio'), perso = lire('radios', []), actuelle = null, voulu = false;
+  var LIRE = '<svg viewBox="0 0 68 68"><path d="M27 21v26l22-13z"/></svg>';
+  var STOP = '<svg viewBox="0 0 68 68"><path d="M24 24h20v20H24z"/></svg>';
+  function toutes() { return RADIOS.concat(perso); }
+  function dessinerRadios() {
+    vide($('stations'));
+    toutes().forEach(function (r) {
+      var b = el('button', actuelle && r.url === actuelle.url ? 'actif' : '', r.nom);
+      b.onclick = function () { ecouter(r); };
+      $('stations').appendChild(b);
+    });
+    var plus = el('button', '', 'Ajouter une radio');
+    plus.onclick = function () { $('mRadio').textContent = ''; dessinerPerso(); ouvrir('fRadio', 'rNom'); };
+    $('stations').appendChild(plus);
+    $('nom').textContent = actuelle ? actuelle.nom : '';
+    $('jouer').innerHTML = voulu ? STOP : LIRE;
+    $('jouer').setAttribute('aria-label', voulu ? 'Arrêter' : 'Écouter');
+  }
+  function son(t) { $('son').textContent = t; }
+  function echec() { if (voulu) { voulu = false; son('Radio injoignable'); dessinerRadios(); } }
+  function ecouter(r) {
+    var pos = $('stations').scrollLeft, p;
+    actuelle = r; voulu = true; garder('radio', r.url);
+    son('Connexion…'); dessinerRadios(); $('stations').scrollLeft = pos;
+    audio.src = r.url; audio.load();
+    p = audio.play();
+    if (p && p['catch']) { p['catch'](function (e) { if (e.name !== 'AbortError' && actuelle === r) { echec(); } }); }
+  }
+  function arreter() {
+    voulu = false; audio.pause(); audio.removeAttribute('src'); audio.load(); // coupe vraiment le flux
+    son('À l’arrêt'); dessinerRadios();
+  }
+  audio.addEventListener('playing', function () { if (voulu) { son('En direct'); } });
+  audio.addEventListener('waiting', function () { if (voulu) { son('Connexion…'); } });
+  audio.addEventListener('error', echec);
+  audio.addEventListener('ended', echec);
+  audio.addEventListener('pause', function () { if (voulu && audio.getAttribute('src') && !audio.ended) { setTimeout(function () { if (voulu && audio.paused) { arreter(); } }, 1500); } });
+  $('jouer').onclick = function () { if (voulu) { arreter(); } else { ecouter(actuelle); } };
+  function dessinerPerso() {
+    vide($('mesRadios'));
+    perso.forEach(function (r) {
+      var b = el('button', 'choix', 'Supprimer « ' + r.nom + ' »');
+      b.onclick = function () {
+        perso = perso.filter(function (x) { return x !== r; }); garder('radios', perso);
+        if (actuelle === r) { arreter(); actuelle = RADIOS[0]; }
+        dessinerRadios(); dessinerPerso();
+      };
+      $('mesRadios').appendChild(b);
+    });
+  }
+  $('fRadio').onsubmit = function (e) {
+    e.preventDefault();
+    var n = $('rNom').value.trim(), u = $('rUrl').value.trim();
+    if (!n || !/^https?:\/\/.+/i.test(u)) { $('mRadio').textContent = 'Indiquez un nom et une adresse qui commence par http:// ou https://.'; return; }
+    if (toutes().some(function (r) { return r.url === u; })) { $('mRadio').textContent = 'Cette radio est déjà dans la liste.'; return; }
+    perso.push({ nom: n, url: u }); garder('radios', perso);
+    $('rNom').value = ''; $('rUrl').value = ''; fermer(); dessinerRadios();
+  };
+  actuelle = toutes().filter(function (r) { return r.url === lire('radio', ''); })[0] || RADIOS[0];
+  dessinerRadios();
+})();
+</script>
+</body>
+</html>
