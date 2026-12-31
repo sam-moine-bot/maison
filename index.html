@@ -61,6 +61,14 @@ button:focus, input:focus { outline: 3px solid #e8a200; outline-offset: -3px; }
 .eclair { fill: #f2ae00; stroke: #8a6100; }
 .brume { stroke: #6d8ba3; }
 
+/* ---------- Télé (par-dessus la météo) ---------- */
+#tele { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #081420; color: #fff; }
+#teleTete { height: 72px; padding: 0 14px 0 30px; }
+#teleNom { font-size: 24px; font-weight: 600; }
+#teleTete button { height: 48px; padding: 0 16px; margin-left: 8px; font-size: 17px; background: #274259; color: #fff; }
+#video { position: absolute; left: 0; top: 72px; width: 100%; height: calc(100% - 128px); background: #000; }
+#teleEtat { position: absolute; left: 30px; right: 30px; bottom: 0; height: 56px; padding-top: 8px; font-size: 16px; line-height: 20px; color: #c3d3e0; }
+
 /* ---------- Courses ---------- */
 #courses {
   position: absolute; right: 0; top: 0; bottom: 108px; width: 43%;
@@ -143,7 +151,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
 @media (max-width: 599px) {
   body { overflow: auto; }
   #meteo, #courses { position: static; width: 100%; }
-  #meteo { height: 540px; padding: 18px; } #courses { height: 520px; }
+  #meteo { position: relative; bottom: auto; height: 540px; padding: 18px; } #courses { height: 520px; }
   #heure { font-size: 80px; line-height: 80px; } #temp { font-size: 50px; margin-right: 10px; } #icone { width: 72px; height: 72px; margin-right: 8px; }
   #ciel { font-size: 18px; line-height: 23px; } #details { font-size: 15px; line-height: 20px; }
   .case, .case b { font-size: 14px; }
@@ -165,6 +173,11 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   </div>
   <div class="bande" id="heures"></div>
   <div class="bande" id="jours"></div>
+  <div id="tele" hidden>
+    <div id="teleTete" class="row"><div id="teleNom" class="grow"></div><button id="telePlein" type="button">Plein écran</button><button id="teleFermer" type="button">Fermer</button></div>
+    <video id="video" controls playsinline webkit-playsinline preload="none"></video>
+    <div id="teleEtat"></div>
+  </div>
   <div class="row"><div id="etat" class="grow"></div><button id="actualiser" type="button">Actualiser</button></div>
 </section>
 
@@ -182,7 +195,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
 <section id="musique" class="row">
   <button id="jouer" type="button" aria-label="Écouter"></button>
   <div id="titre"><div id="nom"></div><div id="son">À l’arrêt</div></div>
-  <div id="onglets"><button id="oRadios" type="button">Radios</button><button id="oApplis" type="button">Applis</button></div>
+  <div id="onglets"><button id="oRadios" type="button">Radios</button><button id="oApplis" type="button">TV</button></div>
   <div id="stations" class="grow"></div>
 </section>
 
@@ -222,9 +235,12 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
     { nom: 'FIP Groove', url: RF + 'fipgroove-midfi.mp3?id=radiofrance' },
     { nom: 'France Info', url: RF + 'franceinfo-midfi.mp3?id=radiofrance' }
   ];
-  // Les adresses https ouvrent l'appli si elle est installée et le permet, sinon le site dans Safari.
-  var APPLIS = [
-    { nom: 'TV d’Orange', url: 'https://tv.orange.fr/' }
+  // Directs officiels des chaînes, au format HLS que Safari lit sans application.
+  var CHAINES = [
+    { nom: 'France 24', url: 'https://live.france24.com/hls/live/2037179/F24_FR_HI_HLS/master_2300.m3u8' },
+    { nom: 'Arte', url: 'https://artesimulcast.akamaized.net/hls/live/2031003/artelive_fr/index.m3u8' },
+    { nom: 'Euronews', url: 'https://cdn-euronews.akamaized.net/live/eds/euronews-fr/25026/index.m3u8' },
+    { nom: 'BFMTV', url: 'https://live-cdn-stream-euw1.bfmtv.bct.nextradiotv.com/master.m3u8' }
   ];
   var IDEES = ['Lait', 'Pain', 'Œufs', 'Beurre', 'Fruits', 'Café', 'Pâtes', 'Fromage'];
 
@@ -487,7 +503,12 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   function toutes() { return RADIOS.concat(perso); }
   var onglet = 'radios', mesApplis = lire('applis', []);
   function dessinerApplis() {
-    APPLIS.concat(mesApplis).forEach(function (a) {
+    CHAINES.forEach(function (c) {
+      var b = el('button', chaine === c ? 'actif' : '', c.nom);
+      b.onclick = function () { regarder(c); };
+      $('stations').appendChild(b);
+    });
+    mesApplis.forEach(function (a) {
       var l = el('a', '', a.nom);
       l.href = a.url;
       l.target = '_blank'; l.rel = 'noopener';
@@ -497,6 +518,42 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
     plus.onclick = ouvrirAjout;
     $('stations').appendChild(plus);
   }
+  var video = $('video'), chaine = null, attente;
+  function teleRate() {
+    if (!chaine) { return; }
+    clearTimeout(attente);
+    $('teleEtat').textContent = chaine.nom + ' ne répond pas. Touchez de nouveau la chaîne pour réessayer, ou choisissez-en une autre.';
+  }
+  function regarder(c) {
+    var pos = $('stations').scrollLeft, p;
+    if (voulu) { arreter(); }
+    chaine = c; $('teleNom').textContent = c.nom; $('teleEtat').textContent = 'Connexion…';
+    $('tele').hidden = false; dessinerRadios(); $('stations').scrollLeft = pos;
+    clearTimeout(attente); attente = setTimeout(teleRate, 25000);
+    video.src = c.url; video.load();
+    p = video.play();
+    if (p && p['catch']) {
+      p['catch'](function (e) {
+        if (chaine !== c || e.name === 'AbortError') { return; }
+        if (e.name === 'NotAllowedError') { clearTimeout(attente); $('teleEtat').textContent = 'Touchez l’image pour lancer la chaîne.'; } else { teleRate(); }
+      });
+    }
+  }
+  function fermerTele() {
+    if (!chaine) { return; }
+    chaine = null; clearTimeout(attente);
+    video.pause(); video.removeAttribute('src'); video.load(); // coupe vraiment le direct
+    $('tele').hidden = true; dessinerRadios();
+  }
+  video.addEventListener('playing', function () { if (chaine) { clearTimeout(attente); $('teleEtat').textContent = 'En direct'; } });
+  video.addEventListener('waiting', function () { if (chaine) { $('teleEtat').textContent = 'Chargement…'; clearTimeout(attente); attente = setTimeout(teleRate, 25000); } });
+  video.addEventListener('error', teleRate);
+  $('teleFermer').onclick = fermerTele;
+  $('telePlein').onclick = function () {
+    try {
+      if (video.webkitEnterFullscreen) { video.webkitEnterFullscreen(); } else if (video.requestFullscreen) { video.requestFullscreen(); }
+    } catch (e) { $('teleEtat').textContent = 'Attendez que l’image apparaisse, puis réessayez.'; }
+  };
   function changer(o) { onglet = o; dessinerRadios(); $('stations').scrollLeft = 0; }
   $('oRadios').onclick = function () { changer('radios'); };
   $('oApplis').onclick = function () { changer('applis'); };
@@ -530,6 +587,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   function echec() { if (voulu) { voulu = false; son('Radio injoignable'); dessinerRadios(); } }
   function ecouter(r) {
     var pos = $('stations').scrollLeft, p;
+    fermerTele();
     actuelle = r; voulu = true; garder('radio', r.url);
     son('Connexion…'); dessinerRadios(); $('stations').scrollLeft = pos;
     audio.src = r.url; audio.load();
@@ -586,7 +644,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   dessinerRadios();
 
   /* ===== Mise à jour automatique (l'iPad garde longtemps les anciennes pages en mémoire) ===== */
-  function occupe() { return voulu || !$('voile').hidden || !!$('article').value || !!retires; }
+  function occupe() { return voulu || !!chaine || !$('voile').hidden || !!$('article').value || !!retires; }
   function nouvelleVersion(force) {
     if (location.protocol === 'file:') { return; }
     var x = new XMLHttpRequest();
