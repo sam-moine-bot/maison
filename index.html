@@ -94,11 +94,14 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
 #musique { position: absolute; left: 0; right: 0; bottom: 0; height: 108px; background: #12283c; color: #fff; padding-left: 26px; }
 #jouer { width: 68px; height: 68px; border-radius: 50%; background: #f2ae00; -webkit-flex: none; flex: none; }
 #jouer svg { display: block; width: 68px; height: 68px; fill: #12283c; }
-#titre { width: 200px; padding: 0 16px; -webkit-flex: none; flex: none; }
+#titre { width: 190px; padding: 0 16px; -webkit-flex: none; flex: none; }
 #nom { font-size: 20px; line-height: 26px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #son { font-size: 15px; line-height: 20px; color: #c3d3e0; }
+#onglets { width: 92px; margin-right: 14px; -webkit-flex: none; flex: none; }
+#onglets button { display: block; width: 100%; height: 44px; font-size: 17px; color: #c3d3e0; border-left: 4px solid #274259; text-align: left; padding-left: 12px; }
+#onglets .actif { color: #fff; font-weight: 600; border-color: #f2ae00; }
 #stations { white-space: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; height: 108px; padding: 26px 26px 0 0; }
-#stations button { height: 56px; padding: 0 20px; margin-right: 8px; font-size: 18px; background: #274259; }
+#stations button, #stations a { display: inline-block; vertical-align: top; height: 56px; line-height: 56px; padding: 0 20px; margin-right: 8px; font-size: 18px; background: #274259; color: #fff; text-decoration: none; touch-action: manipulation; }
 #stations .actif { background: #fff; color: #12283c; font-weight: 600; }
 
 /* ---------- Fenêtres ---------- */
@@ -143,7 +146,8 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   #heure { font-size: 80px; line-height: 80px; } #temp { font-size: 50px; margin-right: 10px; } #icone { width: 72px; height: 72px; margin-right: 8px; }
   #ciel { font-size: 18px; line-height: 23px; } #details { font-size: 15px; line-height: 20px; }
   .case, .case b { font-size: 14px; }
-  #musique { position: static; padding-left: 14px; } #titre { width: 140px; padding: 0 10px; }
+  #musique { position: static; height: 200px; padding: 10px 14px 0; -webkit-flex-wrap: wrap; flex-wrap: wrap; } #titre { width: 160px; padding: 0 10px; }
+  #stations { -webkit-flex: 0 0 100%; flex: 0 0 100%; height: 90px; padding: 10px 0 0; }
 }
 </style>
 </head>
@@ -177,6 +181,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
 <section id="musique" class="row">
   <button id="jouer" type="button" aria-label="Écouter"></button>
   <div id="titre"><div id="nom"></div><div id="son">À l’arrêt</div></div>
+  <div id="onglets"><button id="oRadios" type="button">Radios</button><button id="oApplis" type="button">Applis</button></div>
   <div id="stations" class="grow"></div>
 </section>
 
@@ -189,13 +194,18 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
     <div class="message" id="mVille"></div><div id="resultats"></div>
   </form>
   <form id="fRadio" class="fenetre" action="#" hidden>
-    <h2>Ajouter une radio</h2>
+    <h2 id="rTitre"></h2>
     <label for="rNom">Nom</label><input id="rNom" type="text" autocomplete="off" maxlength="40">
-    <label for="rUrl">Adresse du flux audio (MP3 ou AAC)</label>
+    <label for="rUrl" id="rAide"></label>
     <input id="rUrl" type="url" autocomplete="off" autocapitalize="off" placeholder="https://…">
     <button class="action principal" type="submit">Ajouter</button><button class="action fermer" type="button">Fermer</button>
     <div class="message" id="mRadio"></div><div id="mesRadios"></div>
   </form>
+  <div id="fAlerte" class="fenetre" hidden>
+    <h2>Application introuvable</h2>
+    <div class="message" id="alerteTexte"></div>
+    <button class="action principal fermer" type="button">Fermer</button>
+  </div>
 </div>
 
 <audio id="audio" preload="none"></audio>
@@ -215,6 +225,11 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
     { nom: 'FIP Rock', url: RF + 'fiprock-midfi.mp3?id=radiofrance' },
     { nom: 'FIP Groove', url: RF + 'fipgroove-midfi.mp3?id=radiofrance' },
     { nom: 'France Info', url: RF + 'franceinfo-midfi.mp3?id=radiofrance' }
+  ];
+  // Les adresses https ouvrent l'appli si elle est installée et le permet, sinon le site dans Safari.
+  var APPLIS = [
+    { nom: 'Spotify', url: 'spotify:' },
+    { nom: 'TV d’Orange', url: 'https://tv.orange.fr/' }
   ];
   var IDEES = ['Lait', 'Pain', 'Œufs', 'Beurre', 'Fruits', 'Café', 'Pâtes', 'Fromage'];
 
@@ -377,7 +392,11 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   })();
 
   /* ===== Fenêtres ===== */
-  function ouvrir(id, champ) { $('voile').hidden = false; $('fVille').hidden = id !== 'fVille'; $('fRadio').hidden = id !== 'fRadio'; $(champ).focus(); }
+  function montrer(id) {
+    $('voile').hidden = false;
+    ['fVille', 'fRadio', 'fAlerte'].forEach(function (f) { $(f).hidden = f !== id; });
+  }
+  function ouvrir(id, champ) { montrer(id); $(champ).focus(); }
   function fermer() { if (document.activeElement) { document.activeElement.blur(); } $('voile').hidden = true; window.scrollTo(0, 0); }
   $('voile').onclick = function (e) { if (e.target === this || e.target.className.indexOf('fermer') >= 0) { fermer(); } };
   $('ville').onclick = function () { $('qVille').value = ''; $('mVille').textContent = ''; vide($('resultats')); ouvrir('fVille', 'qVille'); };
@@ -471,19 +490,59 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   var LIRE = '<svg viewBox="0 0 68 68"><path d="M27 21v26l22-13z"/></svg>';
   var STOP = '<svg viewBox="0 0 68 68"><path d="M24 24h20v20H24z"/></svg>';
   function toutes() { return RADIOS.concat(perso); }
+  var onglet = 'radios', mesApplis = lire('applis', []);
+  function dessinerApplis() {
+    APPLIS.concat(mesApplis).forEach(function (a) {
+      var l = el('a', '', a.nom);
+      l.href = a.url;
+      if (/^https?:/i.test(a.url)) { l.target = '_blank'; l.rel = 'noopener'; }
+      else { l.onclick = function () { verifierAppli(a.nom); }; }
+      $('stations').appendChild(l);
+    });
+    var plus = el('button', '', 'Ajouter un raccourci');
+    plus.onclick = ouvrirAjout;
+    $('stations').appendChild(plus);
+  }
+  function verifierAppli(nom) {
+    // Si la page est toujours au premier plan après 2,5 s, c'est que l'appli ne s'est pas ouverte.
+    var debut = new Date().getTime(), parti = false;
+    function part() { if (document.hidden) { parti = true; } }
+    document.addEventListener('visibilitychange', part);
+    setTimeout(function () {
+      document.removeEventListener('visibilitychange', part);
+      if (parti || document.hidden || new Date().getTime() - debut > 4000) { return; }
+      $('alerteTexte').textContent = nom + ' ne s’est pas ouvert. L’application n’est sans doute pas installée sur cet iPad.';
+      montrer('fAlerte');
+    }, 2500);
+  }
+  function changer(o) { onglet = o; dessinerRadios(); $('stations').scrollLeft = 0; }
+  $('oRadios').onclick = function () { changer('radios'); };
+  $('oApplis').onclick = function () { changer('applis'); };
+  function ouvrirAjout() {
+    var radio = onglet === 'radios';
+    $('rTitre').textContent = radio ? 'Ajouter une radio' : 'Ajouter un raccourci';
+    $('rAide').textContent = radio ? 'Adresse du flux audio (MP3 ou AAC)' : 'Adresse d’un site ou lien d’une playlist Spotify';
+    $('rNom').value = ''; $('rUrl').value = ''; $('mRadio').textContent = '';
+    dessinerPerso(); ouvrir('fRadio', 'rNom');
+  }
   function dessinerRadios() {
     vide($('stations'));
+    $('oRadios').className = onglet === 'radios' ? 'actif' : '';
+    $('oApplis').className = onglet === 'applis' ? 'actif' : '';
+    if (onglet === 'radios') { dessinerStations(); } else { dessinerApplis(); }
+    $('nom').textContent = actuelle ? actuelle.nom : '';
+    $('jouer').innerHTML = voulu ? STOP : LIRE;
+    $('jouer').setAttribute('aria-label', voulu ? 'Arrêter' : 'Écouter');
+  }
+  function dessinerStations() {
     toutes().forEach(function (r) {
       var b = el('button', actuelle && r.url === actuelle.url ? 'actif' : '', r.nom);
       b.onclick = function () { ecouter(r); };
       $('stations').appendChild(b);
     });
     var plus = el('button', '', 'Ajouter une radio');
-    plus.onclick = function () { $('mRadio').textContent = ''; dessinerPerso(); ouvrir('fRadio', 'rNom'); };
+    plus.onclick = ouvrirAjout;
     $('stations').appendChild(plus);
-    $('nom').textContent = actuelle ? actuelle.nom : '';
-    $('jouer').innerHTML = voulu ? STOP : LIRE;
-    $('jouer').setAttribute('aria-label', voulu ? 'Arrêter' : 'Écouter');
   }
   function son(t) { $('son').textContent = t; }
   function echec() { if (voulu) { voulu = false; son('Radio injoignable'); dessinerRadios(); } }
@@ -507,6 +566,17 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   $('jouer').onclick = function () { if (voulu) { arreter(); } else { ecouter(actuelle); } };
   function dessinerPerso() {
     vide($('mesRadios'));
+    if (onglet === 'applis') {
+      mesApplis.forEach(function (a) {
+        var s = el('button', 'choix', 'Supprimer « ' + a.nom + ' »');
+        s.onclick = function () {
+          mesApplis = mesApplis.filter(function (x) { return x !== a; }); garder('applis', mesApplis);
+          dessinerRadios(); dessinerPerso();
+        };
+        $('mesRadios').appendChild(s);
+      });
+      return;
+    }
     perso.forEach(function (r) {
       var b = el('button', 'choix', 'Supprimer « ' + r.nom + ' »');
       b.onclick = function () {
@@ -519,7 +589,14 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 600; }
   }
   $('fRadio').onsubmit = function (e) {
     e.preventDefault();
-    var n = $('rNom').value.trim(), u = $('rUrl').value.trim();
+    var n = $('rNom').value.trim(), u = $('rUrl').value.trim(), sp;
+    if (onglet === 'applis') {
+      sp = /open\.spotify\.com\/(?:intl-\w+\/)?(playlist|album|artist|track|show|episode)\/(\w+)/i.exec(u);
+      if (sp) { u = 'spotify:' + sp[1].toLowerCase() + ':' + sp[2]; }
+      if (!n || !/^(https?:\/\/.+|spotify:.*)/i.test(u)) { $('mRadio').textContent = 'Indiquez un nom et une adresse qui commence par https:// ou un lien Spotify.'; return; }
+      mesApplis.push({ nom: n, url: u }); garder('applis', mesApplis);
+      fermer(); dessinerRadios(); return;
+    }
     if (!n || !/^https?:\/\/.+/i.test(u)) { $('mRadio').textContent = 'Indiquez un nom et une adresse qui commence par http:// ou https://.'; return; }
     if (toutes().some(function (r) { return r.url === u; })) { $('mRadio').textContent = 'Cette radio est déjà dans la liste.'; return; }
     perso.push({ nom: n, url: u }); garder('radios', perso);
